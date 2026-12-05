@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PinkyBooth 🎀 โฟโต้บูทคู่รักออนไลน์</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mali:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Mali', 'Nunito', sans-serif;
+      background-color: #fff5f8;
+      background-image: 
+        radial-gradient(#fbcfe8 1.5px, transparent 1.5px),
+        radial-gradient(#f9a8d4 1.5px, #fff5f8 1.5px);
+      background-size: 36px 36px;
+      background-position: 0 0, 18px 18px;
+      color: #5c3a47;
+    }
+
+    .font-cute {
+      font-family: 'Mali', cursive;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #ffe4ee;
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #f472b6;
+      border-radius: 10px;
+    }
+
+    /* Heart Clip Path for DOM Preview */
+    .clip-heart {
+      clip-path: url(#heart-clip);
+    }
+
+    /* Flash animation */
+    @keyframes cameraFlash {
+      0% { opacity: 0.95; }
+      100% { opacity: 0; }
+    }
+    .animate-flash {
+      animation: cameraFlash 0.45s ease-out forwards;
+    }
+
+    /* Floating cute bounce */
+    @keyframes softFloat {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-6px) rotate(2deg); }
+    }
+    .float-badge {
+      animation: softFloat 3s ease-in-out infinite;
+    }
+
+    /* Photo Strip Paper Shadow */
+    .strip-shadow {
+      box-shadow: 0 18px 38px -10px rgba(219, 39, 119, 0.22), 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Hidden SVG Clip Path for Heart Shape -->
+  <svg width="0" height="0" class="absolute">
+    <defs>
+      <clipPath id="heart-clip" clipPathUnits="objectBoundingBox">
+        <path d="M0.5,0.88 C0.5,0.88 0.06,0.60 0.06,0.31 C0.06,0.16 0.18,0.06 0.31,0.06 C0.40,0.06 0.47,0.12 0.5,0.19 C0.53,0.12 0.60,0.06 0.69,0.06 C0.82,0.06 0.94,0.16 0.94,0.31 C0.94,0.60 0.5,0.88 0.5,0.88 Z" />
+      </clipPath>
+    </defs>
+  </svg>
+
+  <!-- Flash Overlay -->
+  <div id="flashOverlay" class="fixed inset-0 bg-white pointer-events-none opacity-0 z-50"></div>
+
+  <!-- Header -->
+  <header class="w-full bg-white/80 backdrop-blur-md border-b-2 border-pink-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-pink-400 to-rose-300 flex items-center justify-center text-white text-xl shadow-sm float-badge">
+          🎀
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold text-pink-600 tracking-tight leading-none">
+            PinkyBooth <span class="text-sm font-semibold text-rose-400">2026</span>
+          </h1>
+          <p class="text-xs text-pink-400 mt-0.5">โฟโต้บูทเทสดี ถ่ายเองได้ง่ายๆ ที่บ้าน ✨</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="resetAllPhotos()" class="px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-pink-50 text-pink-500 hover:bg-pink-100 border border-pink-200 transition cursor-pointer">
+          🔄 ล้างรูปใหม่
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- LEFT COLUMN: Camera / Upload & Controls (7 Cols) -->
+    <div class="lg:col-span-7 space-y-5">
+
+      <!-- Mode Switcher Card -->
+      <div class="bg-white/90 backdrop-blur rounded-3xl p-4 sm:p-5 border-2 border-pink-200 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="inline-flex bg-pink-100/80 p-1 rounded-2xl border border-pink-200">
+            <button id="btnModeCamera" onclick="switchMode('camera')" class="px-4 py-2 rounded-xl text-sm font-bold bg-pink-500 text-white shadow-sm transition cursor-pointer">
+              📸 ถ่ายจากกล้อง
+            </button>
+            <button id="btnModeUpload" onclick="switchMode('upload')" class="px-4 py-2 rounded-xl text-sm font-bold text-pink-600 hover:bg-pink-200/50 transition cursor-pointer">
+              🖼️ อัปโหลดรูปคู่
+            </button>
+          </div>
+
+          <!-- Timer Selector (Camera Mode) -->
+          <div id="timerControls" class="flex items-center gap-1.5 text-xs font-semibold text-pink-600 bg-pink-50 px-3 py-1.5 rounded-full border border-pink-200">
+            <span>⏱️ นับถอยหลัง:</span>
+            <button onclick="setTimer(3)" id="timer3" class="px-2 py-0.5 rounded-full bg-pink-500 text-white cursor-pointer">3 วิ</button>
+            <button onclick="setTimer(5)" id="timer5" class="px-2 py-0.5 rounded-full hover:bg-pink-200 cursor-pointer">5 วิ</button>
+          </div>
+        </div>
+
+        <!-- CAMERA VIEWPORT -->
+        <div id="cameraSection" class="space-y-4">
+          <div class="relative w-full aspect-[4/3] bg-pink-100 rounded-2xl overflow-hidden border-2 border-pink-300 shadow-inner flex items-center justify-center">
+            <video id="videoFeed" autoplay playsinline muted class="w-full h-full object-cover transform -scale-x-100"></video>
+
+            <!-- Camera Placeholder / Permission State -->
+            <div id="cameraPlaceholder" class="absolute inset-0 flex flex-col items-center justify-center bg-pink-50/95 text-center p-6">
+              <span class="text-4xl mb-2">📷💕</span>
+              <p class="font-bold text-pink-600 text-base">เปิดกล้องเพื่อเริ่มถ่ายรูปคู่สุดน่ารัก</p>
+              <p class="text-xs text-pink-400 mt-1 mb-4">ระบบจะถ่ายรัวตามจำนวนช่องที่เลือกอัตโนมัติ</p>
+              <button onclick="startCamera()" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-pink-500 to-rose-400 text-white font-bold text-sm shadow-md hover:scale-105 transition cursor-pointer">
+                ✨ เปิดกล้องเลย
+              </button>
+            </div>
+
+            <!-- Countdown Big Number Overlay -->
+            <div id="countdownOverlay" class="hidden absolute inset-0 bg-pink-900/20 backdrop-blur-[2px] flex flex-col items-center justify-center">
+              <span id="countdownText" class="text-7xl sm:text-8xl font-extrabold text-white drop-shadow-[0_4px_12px_rgba(236,72,153,0.9)]">3</span>
+              <span id="shotProgressText" class="mt-2 px-4 py-1 rounded-full bg-white/90 text-pink-600 font-bold text-sm shadow">
+                กำลังถ่ายรูปที่ 1 / 4
+              </span>
+            </div>
+
+            <!-- Mirror Toggle & Live Filter Preview -->
+            <button onclick="toggleMirror()" title="กลับด้านกล้อง" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/80 hover:bg-white text-pink-600 flex items-center justify-center shadow text-sm cursor-pointer">
+              🪞
+            </button>
+          </div>
+
+          <!-- Capture Action Bar -->
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <button id="btnStartBooth" onclick="startPhotoBoothSequence()" class="flex-1 sm:flex-none px-7 py-3 rounded-full bg-gradient-to-r from-pink-500 via-rose-400 to-pink-500 text-white font-bold text-base shadow-lg shadow-pink-200 hover:brightness-105 active:scale-95 transition flex items-center justify-center gap-2 cursor-pointer">
+              <span>💖 กดถ่ายรูปโฟโต้บูท</span>
+            </button>
+            <button onclick="captureSingleNextSlot()" class="px-4 py-3 rounded-full bg-pink-100 hover:bg-pink-200 text-pink-700 font-bold text-sm transition cursor-pointer">
+              📸 ถ่ายทีละ 1 ช่อง
+            </button>
+          </div>
+        </div>
+
+        <!-- UPLOAD VIEWPORT -->
+        <div id="uploadSection" class="hidden space-y-4">
+          <label for="fileInput" class="block w-full border-2 border-dashed border-pink-300 hover:border-pink-500 bg-pink-50/60 hover:bg-pink-100/50 rounded-2xl p-8 text-center cursor-pointer transition">
+            <div class="text-4xl mb-2">💌🖼️</div>
+            <p class="font-bold text-pink-600 text-base">คลิกเพื่อเลือกรูปคู่จากเครื่องของคุณ</p>
+            <p class="text-xs text-pink-400 mt-1">เลือกได้พร้อมกันหลายรูปเลย (แนะนำ 3-4 รูป) หรือกดคลิกที่ช่องรูปเพื่อเปลี่ยนทีละรูป</p>
+            <span class="inline-block mt-4 px-5 py-2 rounded-full bg-pink-500 text-white text-xs font-bold shadow-sm">
+              + เลือกรูปภาพ
+            </span>
+            <input id="fileInput" type="file" accept="image/*" multiple class="hidden" onchange="handleMultipleUpload(event)" />
+          </label>
+        </div>
+      </div>
+
+      <!-- CUSTOMIZATION PANEL -->
+      <div class="bg-white/90 backdrop-blur rounded-3xl p-4 sm:p-5 border-2 border-pink-200 shadow-sm space-y-5">
+        <h2 class="font-bold text-pink-600 text-base flex items-center gap-2">
+          <span>🎨 ปรับแต่งสไตล์โฟโต้บูท</span>
+        </h2>
+
+        <!-- 1. Layout & Frame Shape -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-pink-500 mb-2">1. รูปแบบจำนวนช่อง</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="setLayout(4)" id="layout-4" class="layout-btn py-2 px-2 rounded-xl border-2 border-pink-500 bg-pink-50 text-pink-700 font-bold text-xs text-center cursor-pointer">
+                🎞️ 4 ช่อง
+              </button>
+              <button onclick="setLayout(3)" id="layout-3" class="layout-btn py-2 px-2 rounded-xl border-2 border-pink-100 hover:border-pink-300 text-pink-600 font-bold text-xs text-center cursor-pointer">
+                🎀 3 ช่อง
+              </button>
+              <button onclick="setLayout(1)" id="layout-1" class="layout-btn py-2 px-2 rounded-xl border-2 border-pink-100 hover:border-pink-300 text-pink-600 font-bold text-xs text-center cursor-pointer">
+                Polaroid 1
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-pink-500 mb-2">2. ทรงกรอบรูป</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="setShape('rect')" id="shape-rect" class="shape-btn py-2 px-3 rounded-xl border-2 border-pink-500 bg-pink-50 text-pink-700 font-bold text-xs text-center cursor-pointer">
+                ⬜ สี่เหลี่ยมละมุน
+              </button>
+              <button onclick="setShape('heart')" id="shape-heart" class="shape-btn py-2 px-3 rounded-xl border-2 border-pink-100 hover:border-pink-300 text-pink-600 font-bold text-xs text-center cursor-pointer">
+                💖 กรอบหัวใจ
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Frame Theme / Pattern -->
+        <div>
+          <label class="block text-xs font-bold text-pink-500 mb-2">3. ลายกรอบ & สีพื้นหลัง</label>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button onclick="setTheme('coquette-pink')" id="theme-coquette-pink" class="theme-btn p-2.5 rounded-xl border-2 border-pink-500 bg-pink-100 text-pink-800 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+              <span class="w-3.5 h-3.5 rounded-full bg-pink-300 border border-white"></span> ชมพูโบว์หวาน
+            </button>
+            <button onclick="setTheme('pink-gingham')" id="theme-pink-gingham" class="theme-btn p-2.5 rounded-xl border-2 border-pink-100 bg-rose-50 text-pink-700 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+              <span class="w-3.5 h-3.5 rounded-full bg-rose-400 border border-white"></span> ตารางนมชมพู
+            </button>
+            <button onclick="setTheme('cream-classic')" id="theme-cream-classic" class="theme-btn p-2.5 rounded-xl border-2 border-pink-100 bg-[#fdf8f2] text-[#6b5344] font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+              <span class="w-3.5 h-3.5 rounded-full bg-[#e8dccb] border border-white"></span> ครีมมินิมอล
+            </button>
+            <button onclick="setTheme('cherry-blush')" id="theme-cherry-blush" class="theme-btn p-2.5 rounded-xl border-2 border-pink-100 bg-rose-200/70 text-rose-800 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+              <span class="w-3.5 h-3.5 rounded-full bg-rose-500 border border-white"></span> เชอร์รี่ Y2K
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Photo Filter -->
+        <div>
+          <label class="block text-xs font-bold text-pink-500 mb-2">4. ฟิลเตอร์โทนสีภาพ</label>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button onclick="setFilter('rosy')" id="filter-rosy" class="filter-btn py-2 px-2 rounded-xl border-2 border-pink-500 bg-pink-50 text-pink-700 font-bold text-xs cursor-pointer">
+              🌸 ผิวอมชมพู
+            </button>
+            <button onclick="setFilter('bw')" id="filter-bw" class="filter-btn py-2 px-2 rounded-xl border-2 border-pink-100 text-pink-600 font-bold text-xs cursor-pointer">
+              🖤 ขาวดำเกาหลี
+            </button>
+            <button onclick="setFilter('soft-film')" id="filter-soft-film" class="filter-btn py-2 px-2 rounded-xl border-2 border-pink-100 text-pink-600 font-bold text-xs cursor-pointer">
+              🎞️ ฟิล์มละมุน
+            </button>
+            <button onclick="setFilter('normal')" id="filter-normal" class="filter-btn py-2 px-2 rounded-xl border-2 border-pink-100 text-pink-600 font-bold text-xs cursor-pointer">
+              ✨ สีธรรมชาติ
+            </button>
+          </div>
+        </div>
+
+        <!-- 4. Custom Caption & Stickers -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+          <div>
+            <label class="block text-xs font-bold text-pink-500 mb-1.5">5. ข้อความใต้รูป / ชื่อคู่รัก</label>
+            <input id="captionInput" type="text" maxlength="32" value="forever with you ♡" oninput="renderPreview()" placeholder="ใส่ข้อความน่ารักๆ..." class="w-full px-3.5 py-2 rounded-xl border-2 border-pink-200 focus:border-pink-400 focus:outline-none text-sm text-pink-700 bg-pink-50/40 font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-pink-500 mb-1.5">6. ของตกแต่งบนกรอบ</label>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button onclick="setStickers('coquette')" id="sticker-coquette" class="sticker-btn py-2 rounded-xl border-2 border-pink-500 bg-pink-50 text-pink-700 font-bold text-xs cursor-pointer">
+                🎀 โบว์ & ใจ
+              </button>
+              <button onclick="setStickers('cherry')" id="sticker-cherry" class="sticker-btn py-2 rounded-xl border-2 border-pink-100 text-pink-600 font-bold text-xs cursor-pointer">
+                🍒 เชอร์รี่
+              </button>
+              <button onclick="setStickers('none')" id="sticker-none" class="sticker-btn py-2 rounded-xl border-2 border-pink-100 text-pink-600 font-bold text-xs cursor-pointer">
+                คลีนๆ
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN: Live Photo Strip Preview & Download (5 Cols) -->
+    <div class="lg:col-span-5 flex flex-col items-center">
+      <div class="w-full bg-white/85 backdrop-blur rounded-3xl p-5 border-2 border-pink-200 shadow-sm flex flex-col items-center">
+        <div class="w-full flex items-center justify-between mb-3">
+          <span class="text-xs font-bold text-pink-500 bg-pink-100 px-3 py-1 rounded-full">
+            👀 ตัวอย่าง Photo Strip
+          </span>
+          <span class="text-[11px] text-pink-400">คลิกที่ช่องเพื่อเปลี่ยนรูปได้</span>
+        </div>
+
+        <!-- LIVE STRIP PREVIEW CONTAINER -->
+        <div class="py-3 px-4 flex justify-center items-center w-full overflow-x-auto">
+          <div id="stripPreview" class="relative transition-all duration-300 strip-shadow select-none" style="width: 250px; padding: 18px 18px 24px 18px; background-color: #ffd6e7; border-radius: 6px;">
+            
+            <!-- Top cute mini header -->
+            <div class="text-center mb-2.5 flex items-center justify-between px-1 opacity-80">
+              <span class="text-[10px] font-bold tracking-widest uppercase text-pink-700">PINKY BOOTH</span>
+              <span id="previewDateTop" class="text-[10px] font-semibold text-pink-700">2026.12.05</span>
+            </div>
+
+            <!-- Photo Slots Wrapper -->
+            <div id="slotsContainer" class="flex flex-col gap-3">
+              <!-- Slots injected by JS -->
+            </div>
+
+            <!-- Bottom Caption Area -->
+            <div class="mt-4 text-center">
+              <p id="previewCaption" class="font-cute font-bold text-sm text-pink-800 tracking-wide">forever with you ♡</p>
+              <p class="text-[9px] text-pink-600/75 mt-0.5 tracking-widest">★ SWEET MEMORIES ★</p>
+            </div>
+
+            <!-- Decorative Stickers Layer (DOM Preview) -->
+            <div id="stickersOverlay" class="pointer-events-none absolute inset-0 overflow-hidden"></div>
+          </div>
+        </div>
+
+        <!-- Hidden Single Slot File Input -->
+        <input id="singleSlotInput" type="file" accept="image/*" class="hidden" onchange="handleSingleSlotUpload(event)" />
+
+        <!-- Download Button -->
+        <button onclick="downloadPhotoStrip()" class="mt-4 w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white font-bold text-base shadow-lg shadow-pink-200 hover:scale-[1.02] active:scale-95 transition flex items-center justify-center gap-2 cursor-pointer">
+          <span>💾 บันทึกรูปลงเครื่อง (Save Photo)</span>
+        </button>
+        <p class="text-[11px] text-pink-400 mt-2 text-center">
+          ไฟล์ภาพ PNG ความละเอียดสูง พร้อมส่งอวดแฟนทันที 💌
+        </p>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Hidden High-Res Export Canvas -->
+  <canvas id="exportCanvas" class="hidden"></canvas>
+
+  <script>
+    // --- STATE ---
+    const state = {
+      mode: 'camera', // 'camera' | 'upload'
+      layout: 4,      // 4 | 3 | 1
+      shape: 'rect',  // 'rect' | 'heart'
+      theme: 'coquette-pink', // 'coquette-pink' | 'pink-gingham' | 'cream-classic' | 'cherry-blush'
+      filter: 'rosy', // 'rosy' | 'bw' | 'soft-film' | 'normal'
+      stickers: 'coquette', // 'coquette' | 'cherry' | 'none'
+      timer: 3,
+      mirrored: true,
+      photos: [null, null, null, null],
+      targetSlotIndex: 0,
+      stream: null,
+      isCapturing: false
+    };
+
+    const todayStr = new Date().toLocaleDateString('en-CA').replace(/-/g, '.');
+    document.getElementById('previewDateTop').textContent = todayStr;
+
+    // --- CAMERA FUNCTIONS ---
+    async function startCamera() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { width: { ideal: 1280 }, height: { ideal: 960 }, facingMode: 'user' },
+          audio: false
+        });
+        state.stream = stream;
+        const video = document.getElementById('videoFeed');
+        video.srcObject = stream;
+        document.getElementById('cameraPlaceholder').classList.add('hidden');
+        updateVideoPreviewFilter();
+      } catch (err) {
+        alert('ไม่สามารถเปิดกล้องได้ กรุณาอนุญาตการใช้กล้องบนเบราว์เซอร์ หรือสลับไปใช้โหมด "อัปโหลดรูปคู่" แทนนะคะ 💕');
+      }
+    }
+
+    function toggleMirror() {
+      state.mirrored = !state.mirrored;
+      const video = document.getElementById('videoFeed');
+      video.style.transform = state.mirrored ? 'scaleX(-1)' : 'scaleX(1)';
+    }
+
+    function updateVideoPreviewFilter() {
+      const video = document.getElementById('videoFeed');
+      video.style.filter = getCssFilterString(state.filter);
+    }
+
+    function getCssFilterString(filterName) {
+      switch (filterName) {
+        case 'rosy':
+          return 'contrast(1.04) brightness(1.06) saturate(1.15) sepia(0.12) hue-rotate(-8deg)';
+        case 'bw':
+          return 'grayscale(1) contrast(1.18) brightness(1.05)';
+        case 'soft-film':
+          return 'contrast(0.95) brightness(1.08) saturate(0.9) sepia(0.18)';
+        default:
+          return 'none';
+      }
+    }
+
+    function setTimer(sec) {
+      state.timer = sec;
+      document.getElementById('timer3').className = sec === 3
+        ? 'px-2 py-0.5 rounded-full bg-pink-500 text-white cursor-pointer'
+        : 'px-2 py-0.5 rounded-full hover:bg-pink-200 cursor-pointer';
+      document.getElementById('timer5').className = sec === 5
+        ? 'px-2 py-0.5 rounded-full bg-pink-500 text-white cursor-pointer'
+        : 'px-2 py-0.5 rounded-full hover:bg-pink-200 cursor-pointer';
+    }
+
+    function triggerFlash() {
+      const flash = document.getElementById('flashOverlay');
+      flash.classList.remove('animate-flash');
+      void flash.offsetWidth;
+      flash.classList.add('animate-flash');
+    }
+
+    function captureFrameFromVideo() {
+      const video = document.getElementById('videoFeed');
+      if (!video.videoWidth) return null;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext('2d');
+
+      if (state.mirrored) {
+        ctx.translate(canvas.width, 0);
+        ctx.scale(-1, 1);
+      }
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      triggerFlash();
+      return canvas.toDataURL('image/png');
+    }
+
+    async function startPhotoBoothSequence() {
+      if (state.isCapturing) return;
+      if (!state.stream) {
+        await startCamera();
+        if (!state.stream) return;
+      }
+
+      state.isCapturing = true;
+      const totalShots = state.layout;
+      const overlay = document.getElementById('countdownOverlay');
+      const countText = document.getElementById('countdownText');
+      const progressText = document.getElementById('shotProgressText');
+      const btn = document.getElementById('btnStartBooth');
+
+      btn.disabled = true;
+      btn.classList.add('opacity-60');
+      overlay.classList.remove('hidden');
+
+      for (let shot = 0; shot < totalShots; shot++) {
+        progressText.textContent = `กำลังถ่ายรูปที่ ${shot + 1} / ${totalShots} ✨`;
+        for (let t = state.timer; t >= 1; t--) {
+          countText.textContent = t;
+          await new Promise(r => setTimeout(r, 900));
+        }
+        countText.textContent = '📸';
+        const dataUrl = captureFrameFromVideo();
+        if (dataUrl) {
+          state.photos[shot] = dataUrl;
+          renderPreview();
+        }
+        await new Promise(r => setTimeout(r, 450));
+      }
+
+      overlay.classList.add('hidden');
+      btn.disabled = false;
+      btn.classList.remove('opacity-60');
+      state.isCapturing = false;
+    }
+
+    async function captureSingleNextSlot() {
+      if (!state.stream) {
+        await startCamera();
+        if (!state.stream) return;
+      }
+      // Find first empty slot or overwrite slot 0
+      let idx = state.photos.slice(0, state.layout).findIndex(p => p === null);
+      if (idx === -1) idx = 0;
+
+      const dataUrl = captureFrameFromVideo();
+      if (dataUrl) {
+        state.photos[idx] = dataUrl;
+        renderPreview();
+      }
+    }
+
+    // --- UPLOAD FUNCTIONS ---
+    function switchMode(newMode) {
+      state.mode = newMode;
+      const isCam = newMode === 'camera';
+
+      document.getElementById('cameraSection').classList.toggle('hidden', !isCam);
+      document.getElementById('timerControls').classList.toggle('hidden', !isCam);
+      document.getElementById('uploadSection').classList.toggle('hidden', isCam);
+
+      document.getElementById('btnModeCamera').className = isCam
+        ? 'px-4 py-2 rounded-xl text-sm font-bold bg-pink-500 text-white shadow-sm transition cursor-pointer'
+        : 'px-4 py-2 rounded-xl text-sm font-bold text-pink-600 hover:bg-pink-200/50 transition cursor-pointer';
+
+      document.getElementById('btnModeUpload').className = !isCam
+        ? 'px-4 py-2 rounded-xl text-sm font-bold bg-pink-500 text-white shadow-sm transition cursor-pointer'
+        : 'px-4 py-2 rounded-xl text-sm font-bold text-pink-600 hover:bg-pink-200/50 transition cursor-pointer';
+    }
+
+    function handleMultipleUpload(event) {
+      const files = Array.from(event.target.files);
+      if (!files.length) return;
+
+      files.slice(0, state.layout).forEach((file, idx) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          state.photos[idx] = e.target.result;
+          renderPreview();
+        };
+        reader.readAsDataURL(file);
+      });
+      event.target.value = '';
+    }
+
+    function openSlotUploader(index) {
+      state.targetSlotIndex = index;
+      document.getElementById('singleSlotInput').click();
+    }
+
+    function handleSingleSlotUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        state.photos[state.targetSlotIndex] = e.target.result;
+        renderPreview();
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function resetAllPhotos() {
+      state.photos = [null, null, null, null];
+      renderPreview();
+    }
+
+    // --- CUSTOMIZATION SETTERS ---
+    function setLayout(num) {
+      state.layout = num;
+      document.querySelectorAll('.layout-btn').forEach(btn => {
+        btn.className = 'layout-btn py-2 px-2 rounded-xl border-2 border-pink-100 hover:border-pink-300 text-pink-600 font-bold text-xs text-center cursor-pointer';
+      });
+      document.getElementById(`layout-${num}`).className = 'layout-btn py-2 px-2 rounded-xl border-2 border-pink-500 bg-pink-50 text-pink-700 font-bold text-xs text-center cursor-pointer';
+      renderPreview();
+    }
+
+    function setShape(shape) {
+      state.shape = shape;
+      document.querySelectorAll('.shape-btn').forEach(btn => {
+        btn.className = 'shape-btn py-2 px-3 rounded-xl border-2 border-pink-100 hover:border-pink-300 text-pink-600 font-bold text-xs text-center cursor-pointer';
+      });
+      document.getElementById(`shape-${shape}`).className = 'shape-btn py-2 px-3 rounded-xl border-2 border-pink-500 bg-pink-50 text-pink-700 font-bold text-xs text-center cursor-pointer';
+      renderPreview();
+    }
+
+    function setTheme(theme) {
+      state.theme = theme;
+      document.querySelectorAll('.theme-btn').forEach(btn => {
+        btn.classList.remove('border-pink-500', 'ring-2', 'ring-pink-200');
+        btn.classList.add('border-pink-100');
+      });
+      const active = document.getElementById(`theme-${theme}`);
+      active.classList.remove('border-pink-100');
+      active.classList.add('border-pink-500', 'ring-2', 'ring-pink-200');
+      renderPreview();
+    }
+
+    function setFilter(filter) {
+      state.filter = filter;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.className = 'filter-btn py-2 px-2 rounded-xl border-2 border-pink-100 text-pink-600 font-bold text-xs cursor-pointer';
+      });
+      document.getElementById(`filter-${filter}`).className = 'filter-btn py-2 px-2 rounded-xl border-2 border-pink-500 bg-pink-50 text-pink-700 font-bold text-xs cursor-pointer';
+      updateVideoPreviewFilter();
+      renderPreview();
+    }
+
+    function setStickers(stickerSet) {
+      state.stickers = stickerSet;
+      document.querySelectorAll('.sticker-btn').forEach(btn => {
+        btn.className = 'sticker-btn py-2 rounded-xl border-2 border-pink-100 text-pink-600 font-bold text-xs cursor-pointer';
+      });
+      document.getElementById(`sticker-${stickerSet}`).className = 'sticker-btn py-2 rounded-xl border-2 border-pink-500 bg-pink-50 text-pink-700 font-bold text-xs cursor-pointer';
+      renderPreview();
+    }
+
+    // --- LIVE DOM PREVIEW RENDERER ---
+    function renderPreview() {
+      const strip = document.getElementById('stripPreview');
+      const container = document.getElementById('slotsContainer');
+      const captionEl = document.getElementById('previewCaption');
+      const stickerLayer = document.getElementById('stickersOverlay');
+
+      // Update caption
+      const captionText = document.getElementById('captionInput').value || 'forever with you ♡';
+      captionEl.textContent = captionText;
+
+      // Apply Theme Styles
+      strip.style.backgroundImage = 'none';
+      if (state.theme === 'coquette-pink') {
+        strip.style.backgroundColor = '#ffd6e7';
+        captionEl.style.color = '#9d174d';
+      } else if (state.theme === 'pink-gingham') {
+        strip.style.backgroundColor = '#ffe4ef';
+        strip.style.backgroundImage = `
+          linear-gradient(90deg, rgba(244, 114, 182, 0.16) 50%, transparent 50%),
+          linear-gradient(rgba(244, 114, 182, 0.16) 50%, transparent 50%)
+        `;
+        strip.style.backgroundSize = '24px 24px';
+        captionEl.style.color = '#be185d';
+      } else if (state.theme === 'cream-classic') {
+        strip.style.backgroundColor = '#fbf6ee';
+        captionEl.style.color = '#6b4f3f';
+      } else if (state.theme === 'cherry-blush') {
+        strip.style.backgroundColor = '#fecdd3';
+        strip.style.backgroundImage = 'radial-gradient(#fb7185 1.2px, transparent 1.2px)';
+        strip.style.backgroundSize = '16px 16px';
+        captionEl.style.color = '#881337';
+      }
+
+      // Width adjustment for Polaroid vs Strip
+      strip.style.width = state.layout === 1 ? '280px' : '240px';
+
+      // Build Slots
+      container.innerHTML = '';
+      const filterCss = getCssFilterString(state.filter);
+
+      for (let i = 0; i < state.layout; i++) {
+        const photoData = state.photos[i];
+        const slotDiv = document.createElement('div');
+        const aspectClass = state.layout === 1 ? 'aspect-square' : 'aspect-[4/3]';
+        const shapeClass = state.shape === 'heart' ? 'clip-heart' : 'rounded-lg';
+
+        slotDiv.className = `relative w-full ${aspectClass} ${shapeClass} bg-white/80 overflow-hidden cursor-pointer group flex items-center justify-center border border-pink-300/60 shadow-inner`;
+        slotDiv.onclick = () => openSlotUploader(i);
+
+        if (photoData) {
+          const img = document.createElement('img');
+          img.src = photoData;
+          img.className = 'w-full h-full object-cover transition duration-200 group-hover:scale-105';
+          img.style.filter = filterCss;
+          slotDiv.appendChild(img);
+
+          const hoverBadge = document.createElement('div');
+          hoverBadge.className = 'absolute inset-0 bg-pink-900/30 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-xs font-bold';
+          hoverBadge.textContent = 'เปลี่ยนรูป 📷';
+          slotDiv.appendChild(hoverBadge);
+        } else {
+          slotDiv.innerHTML = `
+            <div class="text-center p-2">
+              <span class="text-xl block opacity-70">${state.shape === 'heart' ? '💗' : '🐰'}</span>
+              <span class="text-[11px] font-bold text-pink-400">ช่องที่ ${i + 1}</span>
+            </div>
+          `;
+        }
+
+        container.appendChild(slotDiv);
+      }
+
+      // Render Decorative Stickers Overlay
+      stickerLayer.innerHTML = '';
+      if (state.stickers !== 'none') {
+        const items = state.stickers === 'coquette'
+          ? [
+              { char: '🎀', top: '8px', left: '10px', rot: '-15deg', size: '18px' },
+              { char: '🤍', top: '12px', right: '14px', rot: '12deg', size: '14px' },
+              { char: '୨୧', top: '34%', right: '6px', rot: '18deg', size: '15px' },
+              { char: '🌸', top: '58%', left: '6px', rot: '-10deg', size: '16px' },
+              { char: '🎀', bottom: '18px', right: '12px', rot: '15deg', size: '20px' },
+              { char: '✨', bottom: '24px', left: '14px', rot: '-8deg', size: '15px' },
+            ]
+          : [
+              { char: '🍒', top: '8px', left: '10px', rot: '-12deg', size: '18px' },
+              { char: '💋', top: '32%', right: '6px', rot: '15deg', size: '16px' },
+              { char: '💖', top: '60%', left: '6px', rot: '-14deg', size: '15px' },
+              { char: '🍒', bottom: '16px', right: '12px', rot: '12deg', size: '19px' },
+              { char: '✨', bottom: '22px', left: '14px', rot: '0deg', size: '15px' },
+            ];
+
+        items.forEach(st => {
+          const span = document.createElement('span');
+          span.textContent = st.char;
+          span.style.position = 'absolute';
+          if (st.top) span.style.top = st.top;
+          if (st.bottom) span.style.bottom = st.bottom;
+          if (st.left) span.style.left = st.left;
+          if (st.right) span.style.right = st.right;
+          span.style.fontSize = st.size;
+          span.style.transform = `rotate(${st.rot})`;
+          stickerLayer.appendChild(span);
+        });
+      }
+    }
+
+    // --- HIGH-RES CANVAS EXPORT ---
+    function loadImageElement(src) {
+      return new Promise((resolve) => {
+        if (!src) return resolve(null);
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+    }
+
+    function drawHeartPath(ctx, x, y, w, h) {
+      ctx.beginPath();
+      const topCurveHeight = h * 0.28;
+      ctx.moveTo(x + w / 2, y + h * 0.92);
+      // Left side
+      ctx.bezierCurveTo(
+        x + w * 0.05, y + h * 0.62,
+        x + w * 0.02, y + topCurveHeight,
+        x + w * 0.28, y + h * 0.08
+      );
+      ctx.bezierCurveTo(
+        x + w * 0.42, y + h * 0.02,
+        x + w * 0.5, y + h * 0.16,
+        x + w * 0.5, y + h * 0.22
+      );
+      // Right side
+      ctx.bezierCurveTo(
+        x + w * 0.5, y + h * 0.16,
+        x + w * 0.58, y + h * 0.02,
+        x + w * 0.72, y + h * 0.08
+      );
+      ctx.bezierCurveTo(
+        x + w * 0.98, y + topCurveHeight,
+        x + w * 0.95, y + h * 0.62,
+        x + w / 2, y + h * 0.92
+      );
+      ctx.closePath();
+    }
+
+    function drawRoundedRectPath(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    async function downloadPhotoStrip() {
+      const canvas = document.getElementById('exportCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const isPolaroid = state.layout === 1;
+      const stripW = isPolaroid ? 900 : 760;
+      const padX = 56;
+      const topHeaderH = 85;
+      const bottomFooterH = 145;
+      const gap = 36;
+      const slotW = stripW - padX * 2;
+      const slotH = isPolaroid ? slotW : Math.round(slotW * 0.75);
+
+      const stripH = topHeaderH + (slotH * state.layout) + (gap * (state.layout - 1)) + bottomFooterH;
+      canvas.width = stripW;
+      canvas.height = stripH;
+
+      // 1. Background Theme
+      if (state.theme === 'coquette-pink') {
+        ctx.fillStyle = '#ffd6e7';
+        ctx.fillRect(0, 0, stripW, stripH);
+      } else if (state.theme === 'pink-gingham') {
+        ctx.fillStyle = '#ffe4ef';
+        ctx.fillRect(0, 0, stripW, stripH);
+        ctx.fillStyle = 'rgba(244, 114, 182, 0.16)';
+        const tile = 48;
+        for (let x = 0; x < stripW; x += tile * 2) ctx.fillRect(x, 0, tile, stripH);
+        for (let y = 0; y < stripH; y += tile * 2) ctx.fillRect(0, y, stripW, tile);
+      } else if (state.theme === 'cream-classic') {
+        ctx.fillStyle = '#fbf6ee';
+        ctx.fillRect(0, 0, stripW, stripH);
+      } else if (state.theme === 'cherry-blush') {
+        ctx.fillStyle = '#fecdd3';
+        ctx.fillRect(0, 0, stripW, stripH);
+        ctx.fillStyle = '#fb7185';
+        for (let x = 20; x < stripW; x += 44) {
+          for (let y = 20; y < stripH; y += 44) {
+            ctx.beginPath();
+            ctx.arc(x, y, 3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      const textColor = state.theme === 'cream-classic' ? '#6b4f3f' : '#9d174d';
+
+      // 2. Top Header Text
+      ctx.fillStyle = textColor;
+      ctx.font = 'bold 24px Nunito, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('PINKY BOOTH', padX, 54);
+      ctx.textAlign = 'right';
+      ctx.fillText(todayStr, stripW - padX, 54);
+
+      // 3. Draw Each Photo Slot
+      const loadedImages = await Promise.all(
+        state.photos.slice(0, state.layout).map(src => loadImageElement(src))
+      );
+
+      for (let i = 0; i < state.layout; i++) {
+        const y = topHeaderH + i * (slotH + gap);
+        const img = loadedImages[i];
+
+        ctx.save();
+        if (state.shape === 'heart') {
+          drawHeartPath(ctx, padX, y, slotW, slotH);
+        } else {
+          drawRoundedRectPath(ctx, padX, y, slotW, slotH, 22);
+        }
+        ctx.clip();
+
+        // Slot Base Fill
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.fillRect(padX, y, slotW, slotH);
+
+        if (img) {
+          ctx.filter = getCssFilterString(state.filter);
+          // Cover crop calculation
+          const imgRatio = img.width / img.height;
+          const slotRatio = slotW / slotH;
+          let drawW, drawH, offsetX, offsetY;
+
+          if (imgRatio > slotRatio) {
+            drawH = slotH;
+            drawW = slotH * imgRatio;
+            offsetX = padX - (drawW - slotW) / 2;
+            offsetY = y;
+          } else {
+            drawW = slotW;
+            drawH = slotW / imgRatio;
+            offsetX = padX;
+            offsetY = y - (drawH - slotH) / 2;
+          }
+          ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+          ctx.filter = 'none';
+        } else {
+          ctx.fillStyle = '#f472b6';
+          ctx.font = 'bold 34px Mali, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`♡ Photo ${i + 1} ♡`, padX + slotW / 2, y + slotH / 2 + 10);
+        }
+        ctx.restore();
+
+        // Subtle border around slot
+        ctx.save();
+        ctx.strokeStyle = 'rgba(244, 114, 182, 0.45)';
+        ctx.lineWidth = 4;
+        if (state.shape === 'heart') {
+          drawHeartPath(ctx, padX, y, slotW, slotH);
+        } else {
+          drawRoundedRectPath(ctx, padX, y, slotW, slotH, 22);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 4. Footer Caption
+      const caption = document.getElementById('captionInput').value || 'forever with you ♡';
+      ctx.fillStyle = textColor;
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 38px Mali, cursive, sans-serif';
+      ctx.fillText(caption, stripW / 2, stripH - 72);
+
+      ctx.globalAlpha = 0.7;
+      ctx.font = 'bold 20px Nunito, sans-serif';
+      ctx.fillText('★ SWEET MEMORIES ★', stripW / 2, stripH - 34);
+      ctx.globalAlpha = 1;
+
+      // 5. Decorative Emoji Stickers
+      if (state.stickers !== 'none') {
+        const stickerList = state.stickers === 'coquette'
+          ? [
+              { char: '🎀', x: 42, y: 58, rot: -0.25, size: 52 },
+              { char: '🤍', x: stripW - 45, y: 95, rot: 0.2, size: 38 },
+              { char: '🌸', x: 38, y: stripH * 0.48, rot: -0.15, size: 46 },
+              { char: '🎀', x: stripW - 48, y: stripH - 48, rot: 0.25, size: 56 },
+              { char: '✨', x: 48, y: stripH - 55, rot: -0.1, size: 42 },
+            ]
+          : [
+              { char: '🍒', x: 42, y: 58, rot: -0.2, size: 52 },
+              { char: '💋', x: stripW - 42, y: stripH * 0.35, rot: 0.25, size: 46 },
+              { char: '💖', x: 38, y: stripH * 0.62, rot: -0.2, size: 44 },
+              { char: '🍒', x: stripW - 48, y: stripH - 48, rot: 0.2, size: 54 },
+              { char: '✨', x: 48, y: stripH - 55, rot: 0, size: 42 },
+            ];
+
+        stickerList.forEach(s => {
+          ctx.save();
+          ctx.translate(s.x, s.y);
+          ctx.rotate(s.rot);
+          ctx.font = `${s.size}px serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(s.char, 0, 0);
+          ctx.restore();
+        });
+      }
+
+      // 6. Trigger Download
+      const link = document.createElement('a');
+      link.download = `PinkyBooth-${Date.now()}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    // Initial Render
+    renderPreview();
+  </script>
+</body>
+</html>
